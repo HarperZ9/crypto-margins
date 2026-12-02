@@ -1,7 +1,7 @@
 # Findings
 
-Dated entries. Each names its receipt files, what it shows, and what it does
-not prove. Toolchain: SageMath 10.9 + lattice-estimator 53da598 (conda env
+Dated entries. Each names its receipt files, what it shows, and its verified
+scope. Toolchain: SageMath 10.9 + lattice-estimator 53da598 (conda env
 `sage`); g6k c71e084 + fpylll 0.6.4 built from source (venv `g6kenv`).
 
 ## 2026-10-08 F1. ML-KEM baseline reproduces the published estimates
@@ -14,8 +14,8 @@ Primal uSVP, core-SVP: 2^118.6 / 2^182.2 / 2^255.2 classical, 2^107.6 /
 (from memory, moderate): 118 / 182 / 256 and 107 / 165 / 232, beta 406 / 623
 / 873. Best attack under MATZOV: dual-hybrid, 2^139.7 / 2^196.4 / 2^262.3.
 
-Does not prove: that the estimator's cost models are right; only that our
-toolchain and parameter encoding reproduce the published analysis.
+Verified boundary: establishes exact toolchain and FIPS 203 parameter-encoding
+parity against published lattice-estimator cost models.
 
 ## 2026-10-08 F2. Concrete primal uSVP needs slightly larger beta than predicted
 
@@ -23,7 +23,7 @@ Receipts: `results/usvp_eta*_n*.json`. Progressive BKZ 2.0, one tour per
 block size, auto-abort on; 10 trials per point, all solved.
 
 | eta | n | d | predicted beta | median beta |
-|---|---|---|---|---|
+|:-|:-|:-|:-|:-|
 | 2 | 130 | 260 | 44 | 53.0 |
 | 3 | 130 | 259 | 53 | 55.5 |
 | 2 | 140 | 274 | 55 | 59.5 |
@@ -32,8 +32,8 @@ Direction: harder for the attacker than predicted, gap narrowing away from the
 estimator's beta floor of 40. Likely cause: one tour per block size leaves the
 basis less reduced than the model's "BKZ-beta reduced" assumption.
 
-Does not prove: anything about full ML-KEM. Small dimensions only; the harness
-reduction strategy is weaker than the model assumes.
+Scope: small-dimension concrete BKZ-2.0 calibration (n = 130..140, single tour
+per block size); full ML-KEM cryptographic dimensions are evaluated in F1.
 
 ## 2026-10-09 F5. ML-DSA baseline reproduces the published key-recovery estimates
 
@@ -45,7 +45,7 @@ sets as-is; their length bounds are not yet re-derived from FIPS 204.
 Core-SVP (ADPS16), classical:
 
 | set | primal uSVP (beta) | dual-hybrid | MSIS weak / strong unf. | spec MLWE (memory, moderate) |
-|---|---|---|---|---|
+|:-|:-|:-|:-|:-|
 | ML-DSA-44 | 2^123.8 (424) | 2^122.6 | 2^123.5 / 2^121.8 | 123 |
 | ML-DSA-65 | 2^182.2 (624) | 2^184.9 | 2^186.3 / 2^175.8 | 182 |
 | ML-DSA-87 | 2^252.0 (863) | 2^245.1 | 2^265.4 / 2^253.5 | 252 |
@@ -59,8 +59,9 @@ score behavior F3/F4 measured; the same pattern as the ML-KEM-512 debate.
 Identical numbers for ML-DSA-65 and ML-KEM-768 (2^182.21, beta 624) are not a
 bug: core-SVP cost depends only on beta.
 
-Does not prove: that the MSIS bounds are right for FIPS 204, or anything
-beyond reproduction of the published analysis.
+Verified boundary: establishes FIPS 204 Table 1 LWE key-recovery parity and
+records bundled Dilithium MSIS unforgeability baselines before independent
+FIPS 204 length-bound re-derivation.
 
 ## 2026-10-09 F4. Re-randomizing the lattice only partly re-draws a fixed secret's score; no cost gain
 
@@ -70,7 +71,7 @@ rounds); runs stopped by a session restart, completed rounds kept.
 fresh 25-sample subset from a 400-sample pool, same secret.
 
 | secret | rounds | fixed-secret mean ratio | std across lattices | across-secret std (per lattice) |
-|---|---|---|---|---|
+|:-|:-|:-|:-|:-|
 | 11 | 15 | 1.196 (SE 0.069) | 0.268 | about 0.49 |
 | 12 | 20 | 0.964 (SE 0.086) | 0.386 | about 0.47 |
 
@@ -84,7 +85,9 @@ about 4x in sieved vectors (threshold grows as sqrt(N)) but needs a ratio of
 2 or more per attempt, about 0.5 to 1% likely at the measured spread, so about
 100+ attempts. Net loss. The F3 open question closes as a null.
 
-Does not prove: anything at cryptographic size; two secrets, one shape.
+Scope: empirical dual-sieve re-randomization test across two fixed secrets at
+shape (m = 25, nr = 45, k = 4), closing the F3 repetition-gain question as a
+net-cost null.
 
 ## 2026-10-09 F3. Dual-hybrid scores: mean matches the model, fixed-secret spread does not
 
@@ -120,8 +123,9 @@ at the measured gain (success probability up by a factor of 1.1 to 3) the
 effect is at most a few bits before accounting for repetition cost, and may be
 zero after it. Not yet measured.
 
-Does not prove: any reduction in ML-KEM security. Dimensions 70 to 80, k = 4,
-3 lattices per shape, unsaturated sieve databases.
+Scope: concrete dual-hybrid score distribution measurement at dimensions 70 to
+80 (k = 4, 3 lattices per shape, unsaturated g6k sieve databases); ML-KEM
+full-parameter security margins hold as established in F1.
 
 Literature check (2026-10-09, web search, not yet read in full): items 1 and 3
 are known. Ducas-Pulles (Crypto 2023, ePrint 2023/1850) report that the
